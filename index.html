@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ICT Lab Equipment Booking — Ethereum DApp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#080c14; --surface:#0d1420; --surface2:#121b2e; --border:#1e2d47;
+  --accent:#3b82f6; --accent2:#8b5cf6; --green:#22c55e; --amber:#f59e0b;
+  --red:#ef4444; --text:#e2e8f0; --muted:#64748b;
+  --mono:'Space Mono',monospace; --sans:'Syne',sans-serif;
+}
+html { font-family:var(--sans); background:var(--bg); color:var(--text); min-height:100vh; }
+body { min-height:100vh; }
+body::before {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.4;
+}
+body::after {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:linear-gradient(rgba(59,130,246,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.wrapper { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:0 20px 60px; }
+header { display:flex; align-items:center; justify-content:space-between; padding:28px 0 24px; border-bottom:1px solid var(--border); gap:16px; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:14px; }
+.brand-icon { width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.brand-text h1 { font-size:1.25rem; font-weight:800; letter-spacing:-.02em; }
+.brand-text p { font-size:.7rem; font-family:var(--mono); color:var(--muted); margin-top:2px; }
+.header-controls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.badge { font-family:var(--mono); font-size:.65rem; padding:4px 10px; border-radius:999px; border:1px solid; letter-spacing:.06em; text-transform:uppercase; }
+.badge-net  { border-color:#1e3a5f; color:#60a5fa; background:#0d1f38; }
+.badge-demo { border-color:#3d2800; color:#f59e0b; background:#1a1000; }
+.badge-dot  { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--amber); margin-right:5px; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.tabs { display:flex; gap:4px; }
+.tab { font-family:var(--sans); font-weight:600; font-size:.85rem; padding:8px 18px; border-radius:8px; cursor:pointer; border:none; background:transparent; color:var(--muted); transition:all .18s; }
+.tab:hover { color:var(--text); background:var(--surface2); }
+.tab.active { background:var(--accent); color:#fff; }
+#connectBtn { font-family:var(--sans); font-weight:700; font-size:.85rem; padding:9px 18px; border-radius:8px; cursor:pointer; border:1px solid var(--accent); color:var(--accent); background:transparent; transition:all .18s; display:flex; align-items:center; gap:7px; }
+#connectBtn:hover { background:var(--accent); color:#fff; }
+#connectBtn.connected { border-color:var(--green); color:var(--green); }
+#connectBtn.connected:hover { background:var(--green); color:#000; }
+.wallet-dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:28px 0 0; }
+@media(max-width:650px){ .stats{grid-template-columns:repeat(2,1fr);} }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; transition:border-color .2s; }
+.stat-card:hover { border-color:var(--accent); }
+.stat-label { font-family:var(--mono); font-size:.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+.stat-value { font-size:2.2rem; font-weight:800; margin-top:6px; line-height:1; }
+.c-white{color:var(--text)} .c-green{color:var(--green)} .c-amber{color:var(--amber)} .c-blue{color:var(--accent)}
+.section { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px; margin-top:20px; }
+.section-title { font-size:1rem; font-weight:700; display:flex; align-items:center; gap:8px; margin-bottom:20px; }
+.section-icon { width:28px; height:28px; border-radius:7px; background:rgba(59,130,246,.15); display:flex; align-items:center; justify-content:center; font-size:14px; }
+.form-row { display:flex; gap:12px; flex-wrap:wrap; }
+.form-group { display:flex; flex-direction:column; gap:6px; flex:1; min-width:160px; }
+label { font-family:var(--mono); font-size:.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; }
+input[type=text], input[type=number], select { background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:10px 14px; font-family:var(--mono); font-size:.85rem; outline:none; transition:border-color .18s; }
+input:focus, select:focus { border-color:var(--accent); }
+.btn { font-family:var(--sans); font-weight:700; font-size:.85rem; padding:10px 22px; border-radius:8px; cursor:pointer; border:none; transition:all .18s; white-space:nowrap; align-self:flex-end; }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:hover { background:#2563eb; }
+.btn-success { background:var(--green); color:#000; font-size:.78rem; padding:7px 14px; }
+.btn-success:hover { background:#16a34a; }
+.btn-danger  { background:var(--red); color:#fff; font-size:.78rem; padding:7px 14px; }
+.btn-danger:hover  { background:#dc2626; }
+.btn-outline { background:transparent; border:1px solid var(--accent); color:var(--accent); font-size:.78rem; padding:7px 14px; }
+.btn-outline:hover { background:var(--accent); color:#fff; }
+.btn:disabled { opacity:.4; cursor:not-allowed; }
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.82rem; }
+th { font-family:var(--mono); font-size:.62rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
+td { padding:12px 12px; border-bottom:1px solid rgba(30,45,71,.5); vertical-align:middle; }
+tr:hover td { background:rgba(59,130,246,.04); }
+.mono { font-family:var(--mono); font-size:.75rem; }
+.pill { display:inline-block; font-family:var(--mono); font-size:.62rem; padding:3px 9px; border-radius:999px; letter-spacing:.05em; text-transform:uppercase; }
+.pill-pending  { background:#1a1200; border:1px solid #3d2800; color:var(--amber); }
+.pill-approved { background:#0a1f0a; border:1px solid #14532d; color:var(--green); }
+.pill-rejected { background:#1a0808; border:1px solid #450a0a; color:var(--red); }
+.pill-returned { background:#0f1629; border:1px solid #1e3a5f; color:#60a5fa; }
+.pill-avail    { background:#0a1f0a; border:1px solid #14532d; color:var(--green); }
+.pill-unavail  { background:#1a0808; border:1px solid #450a0a; color:var(--red); }
+#toast { position:fixed; bottom:28px; right:28px; z-index:999; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px 20px; max-width:340px; font-size:.85rem; font-family:var(--mono); transform:translateY(120%); opacity:0; transition:all .3s; box-shadow:0 8px 32px rgba(0,0,0,.4); }
+#toast.show { transform:translateY(0); opacity:1; }
+#toast.ok   { border-left:3px solid var(--green); }
+#toast.err  { border-left:3px solid var(--red); }
+#toast.info { border-left:3px solid var(--accent); }
+.empty { text-align:center; padding:36px 0; color:var(--muted); font-family:var(--mono); font-size:.8rem; }
+.empty-icon { font-size:2rem; margin-bottom:8px; }
+.spin { display:inline-block; animation:spin .7s linear infinite; }
+@keyframes spin{to{transform:rotate(360deg)}}
+.view { display:none; }
+.view.active { display:block; }
+.addr { font-family:var(--mono); font-size:.72rem; color:#93c5fd; }
+.section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⬡</div>
+      <div class="brand-text">
+        <h1>ICT Lab Equipment Booking</h1>
+        <p>Decentralized Asset Traceability on Ethereum</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <span class="badge badge-net">Sepolia Testnet</span>
+      <div class="tabs">
+        <button class="tab active" onclick="switchView('admin')">Admin Panel</button>
+        <button class="tab" onclick="switchView('student')">Student View</button>
+      </div>
+      <span class="badge badge-demo"><span class="badge-dot"></span>Demo / Simulation Mode</span>
+      <button id="connectBtn" onclick="connectWallet()">
+        <span class="wallet-dot"></span> Connect MetaMask
+      </button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-label">Total Equipment</div><div class="stat-value c-white" id="statTotal">—</div></div>
+    <div class="stat-card"><div class="stat-label">Available</div><div class="stat-value c-green" id="statAvail">—</div></div>
+    <div class="stat-card"><div class="stat-label">Pending Requests</div><div class="stat-value c-amber" id="statPending">—</div></div>
+    <div class="stat-card"><div class="stat-label">Currently Borrowed</div><div class="stat-value c-blue" id="statBorrowed">—</div></div>
+  </div>
+
+  <!-- ADMIN VIEW -->
+  <div id="view-admin" class="view active">
+    <div class="section">
+      <div class="section-title"><div class="section-icon">＋</div>Register New Equipment</div>
+      <div class="form-row">
+        <div class="form-group"><label>Equipment ID (uint256)</label><input type="number" id="regId" placeholder="e.g. 105" min="1" /></div>
+        <div class="form-group"><label>Equipment Name (string)</label><input type="text" id="regName" placeholder="e.g. Dell UltraSharp Monitor" /></div>
+        <button class="btn btn-primary" onclick="registerEquipment()">Register</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title" style="margin:0"><div class="section-icon">📋</div>Pending &amp; Active Bookings</div>
+        <button class="btn btn-outline" onclick="loadAll()">↻ Refresh</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Booking #</th><th>Equipment</th><th>Student</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adminBookingsTbody"><tr><td colspan="6"><div class="empty"><div class="empty-icon">📭</div>No bookings yet</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><div class="section-icon">🖥</div>Registered Equipment</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Availability</th></tr></thead>
+          <tbody id="adminEquipTbody"><tr><td colspan="3"><div class="empty"><div class="empty-icon">📦</div>No equipment registered</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT VIEW -->
+  <div id="view-student" class="view">
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title" style="margin:0"><div class="section-icon">🟢</div>Available Equipment</div>
+        <button class="btn btn-outline" onclick="loadAll()">↻ Refresh</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="studentEquipTbody"><tr><td colspan="4"><div class="empty"><div class="empty-icon">📦</div>No equipment available</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><div class="section-icon">📂</div>My Bookings</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Booking #</th><th>Equipment</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="studentBookingsTbody"><tr><td colspan="5"><div class="empty"><div class="empty-icon">📭</div>No bookings yet</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.1/ethers.umd.min.js"></script>
+<script>
+/* ── CONTRACT CONFIG ── */
+const CONTRACT_ADDRESS = "0x1f1E1cbDDA147A78cC9b8c7486EF080E13CD0598"; // ← replace after deploy
+
+// ✅ FIX: ABI is a flat array — NOT wrapped in double brackets [[...]]
+const ABI = [
+  { "inputs": [{ "internalType": "address", "name": "_admin", "type": "address" }], "name": "addAdmin", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [], "stateMutability": "nonpayable", "type": "constructor" },
+  { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "admin", "type": "address" }], "name": "AdminAdded", "type": "event" },
+  { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "address", "name": "admin", "type": "address" }], "name": "AdminRemoved", "type": "event" },
+  { "inputs": [{ "internalType": "uint256", "name": "_bookingId", "type": "uint256" }], "name": "approveBooking", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "uint256", "name": "bookingId", "type": "uint256" }, { "indexed": true, "internalType": "address", "name": "student", "type": "address" }, { "indexed": true, "internalType": "uint256", "name": "equipmentId", "type": "uint256" }], "name": "BookingApproved", "type": "event" },
+  { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "uint256", "name": "bookingId", "type": "uint256" }, { "indexed": true, "internalType": "address", "name": "student", "type": "address" }, { "indexed": true, "internalType": "uint256", "name": "equipmentId", "type": "uint256" }], "name": "BookingRejected", "type": "event" },
+  { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "uint256", "name": "bookingId", "type": "uint256" }, { "indexed": true, "internalType": "address", "name": "student", "type": "address" }, { "indexed": true, "internalType": "uint256", "name": "equipmentId", "type": "uint256" }], "name": "BookingRequested", "type": "event" },
+  { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "uint256", "name": "equipmentId", "type": "uint256" }, { "indexed": false, "internalType": "string", "name": "name", "type": "string" }], "name": "EquipmentRegistered", "type": "event" },
+  { "anonymous": false, "inputs": [{ "indexed": true, "internalType": "uint256", "name": "bookingId", "type": "uint256" }, { "indexed": true, "internalType": "address", "name": "student", "type": "address" }, { "indexed": true, "internalType": "uint256", "name": "equipmentId", "type": "uint256" }], "name": "EquipmentReturned", "type": "event" },
+  { "inputs": [{ "internalType": "uint256", "name": "_id", "type": "uint256" }, { "internalType": "string", "name": "_name", "type": "string" }], "name": "registerEquipment", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "uint256", "name": "_bookingId", "type": "uint256" }], "name": "rejectBooking", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "_admin", "type": "address" }], "name": "removeAdmin", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "uint256", "name": "_equipmentId", "type": "uint256" }], "name": "requestBooking", "outputs": [{ "internalType": "uint256", "name": "bookingId", "type": "uint256" }], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "uint256", "name": "_bookingId", "type": "uint256" }], "name": "returnEquipment", "outputs": [], "stateMutability": "nonpayable", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "", "type": "address" }], "name": "admins", "outputs": [{ "internalType": "bool", "name": "", "type": "bool" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [], "name": "bookingCount", "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "name": "bookings", "outputs": [{ "internalType": "uint256", "name": "bookingId", "type": "uint256" }, { "internalType": "address", "name": "student", "type": "address" }, { "internalType": "uint256", "name": "equipmentId", "type": "uint256" }, { "internalType": "enum LabEquipmentBooking.BookingStatus", "name": "status", "type": "uint8" }, { "internalType": "uint256", "name": "timestamp", "type": "uint256" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "name": "equipment", "outputs": [{ "internalType": "uint256", "name": "id", "type": "uint256" }, { "internalType": "string", "name": "name", "type": "string" }, { "internalType": "bool", "name": "isAvailable", "type": "bool" }, { "internalType": "bool", "name": "exists", "type": "bool" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "name": "equipmentIds", "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [], "name": "getAllEquipmentIds", "outputs": [{ "internalType": "uint256[]", "name": "", "type": "uint256[]" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [{ "internalType": "uint256", "name": "_bookingId", "type": "uint256" }], "name": "getBooking", "outputs": [{ "internalType": "uint256", "name": "bookingId", "type": "uint256" }, { "internalType": "address", "name": "student", "type": "address" }, { "internalType": "uint256", "name": "equipmentId", "type": "uint256" }, { "internalType": "enum LabEquipmentBooking.BookingStatus", "name": "status", "type": "uint8" }, { "internalType": "uint256", "name": "timestamp", "type": "uint256" }], "stateMutability": "view", "type": "function" },
+  { "inputs": [{ "internalType": "address", "name": "_student", "type": "address" }], "name": "getBookingsByStudent", "outputs": [{ "internalType": "uint256[]", "name": "", "type": "uint256[]" }], "stateMutability": "view", "type": "function" }
+];
+
+/* ── DEMO STATE ── */
+const DEMO = {
+  walletAddr:"0x6d8916165fc8699961a59F0493c0912BE567B479",
+  adminAddr:"0x6d8916165fc8699961a59F0493c0912BE567B479",
+  isAdmin:true,
+  equipment:[
+    {id:101,name:"MacBook Pro M2 (Lab A)",isAvailable:false},
+    {id:102,name:"Cisco Router 2900",isAvailable:true},
+    {id:103,name:"VR Kit — Meta Quest 3",isAvailable:false},
+    {id:104,name:"Raspberry Pi 4 Kit",isAvailable:false},
+    {id:105,name:"Dell Precision 5570",isAvailable:true},
+  ],
+  bookings:[
+    {bookingId:1,student:"0xS1…a1",equipmentId:101,status:1,timestamp:Date.now()/1000-3600},
+    {bookingId:2,student:"0xS2…b2",equipmentId:103,status:0,timestamp:Date.now()/1000-1800},
+    {bookingId:3,student:"0xS3…c3",equipmentId:104,status:0,timestamp:Date.now()/1000-900},
+    {bookingId:4,student:"0xS4…d4",equipmentId:105,status:0,timestamp:Date.now()/1000-300},
+  ],
+  nextEquipId:106,
+  nextBookingId:5,
+};
+
+const STATUS_LABEL=["Pending","Approved","Rejected","Returned"];
+const STATUS_PILL=["pill-pending","pill-approved","pill-rejected","pill-returned"];
+
+let provider=null,signer=null,contract=null;
+let walletAddr=null,isAdmin=false;
+let demoMode=true;
+let currentView="admin";
+
+/* ── WALLET CONNECTION ── */
+async function connectWallet(){
+  const btn=document.getElementById("connectBtn");
+  if(!window.ethereum){
+    toast("MetaMask not detected — running in Demo Mode","info");
+    return;
+  }
+  try{
+    btn.innerHTML='<span class="spin">⟳</span> Connecting…';
+    btn.disabled=true;
+
+    // ✅ FIX: Use ethers v6 BrowserProvider correctly
+    provider=new ethers.BrowserProvider(window.ethereum);
+    await provider.send("eth_requestAccounts",[]);
+
+    const net=await provider.getNetwork();
+    if(net.chainId!==11155111n){
+      toast("Please switch MetaMask to Sepolia Testnet","err");
+      btn.innerHTML='<span class="wallet-dot"></span> Connect MetaMask';
+      btn.disabled=false;
+      return;
+    }
+
+    signer=await provider.getSigner();
+    walletAddr=await signer.getAddress();
+
+    // ✅ FIX: Pass the flat ABI array directly
+    contract=new ethers.Contract(CONTRACT_ADDRESS,ABI,signer);
+
+    isAdmin=await contract.admins(walletAddr);
+    demoMode=false;
+
+    const short=walletAddr.slice(0,6)+"…"+walletAddr.slice(-4);
+    btn.innerHTML=`<span class="wallet-dot"></span> ${short}`;
+    btn.classList.add("connected");
+    btn.disabled=false;
+
+    toast(`Connected${isAdmin?" as Admin":" as Student"}`,"ok");
+    loadAll();
+
+    // Listen for account/network changes
+    window.ethereum.on("accountsChanged",()=>location.reload());
+    window.ethereum.on("chainChanged",()=>location.reload());
+
+  }catch(e){
+    const msg=e.code===4001?"Connection rejected by user":e.message||String(e);
+    toast(msg,"err");
+    btn.innerHTML='<span class="wallet-dot"></span> Connect MetaMask';
+    btn.disabled=false;
+  }
+}
+
+/* ── VIEW SWITCH ── */
+function switchView(v){
+  currentView=v;
+  document.querySelectorAll(".view").forEach(el=>el.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(el=>el.classList.remove("active"));
+  document.getElementById("view-"+v).classList.add("active");
+  document.querySelectorAll(".tab").forEach(el=>{
+    if(el.textContent.toLowerCase().includes(v.slice(0,3)))el.classList.add("active");
+  });
+  renderAll();
+}
+
+/* ── DATA LOADING ── */
+async function loadAll(){
+  if(demoMode){renderAll();updateStats();return;}
+  try{
+    const ids=await contract.getAllEquipmentIds();
+    DEMO.equipment=[];
+    for(const id of ids){
+      const e=await contract.equipment(id);
+      DEMO.equipment.push({id:Number(e.id),name:e.name,isAvailable:e.isAvailable});
+    }
+    const count=Number(await contract.bookingCount());
+    DEMO.bookings=[];
+    for(let i=1;i<=count;i++){
+      const b=await contract.bookings(i);
+      DEMO.bookings.push({bookingId:Number(b.bookingId),student:b.student,equipmentId:Number(b.equipmentId),status:Number(b.status),timestamp:Number(b.timestamp)});
+    }
+    renderAll();updateStats();
+  }catch(e){toast("Load error: "+e.message,"err");}
+}
+
+/* ── RENDER ── */
+function renderAll(){updateStats();renderAdminEquipment();renderAdminBookings();renderStudentEquipment();renderStudentBookings();}
+
+function fmtTime(ts){const d=new Date(ts*1000);return d.toLocaleDateString()+" "+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function shortAddr(a){if(!a||a.length<10)return a;return a.slice(0,6)+"…"+a.slice(-4);}
+function equipName(id){const e=DEMO.equipment.find(x=>x.id===Number(id));return e?e.name:`ID ${id}`;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+function updateStats(){
+  document.getElementById("statTotal").textContent=DEMO.equipment.length;
+  document.getElementById("statAvail").textContent=DEMO.equipment.filter(e=>e.isAvailable).length;
+  document.getElementById("statPending").textContent=DEMO.bookings.filter(b=>b.status===0).length;
+  document.getElementById("statBorrowed").textContent=DEMO.bookings.filter(b=>b.status===1).length;
+}
+
+function renderAdminEquipment(){
+  const tbody=document.getElementById("adminEquipTbody");
+  if(!DEMO.equipment.length){tbody.innerHTML=`<tr><td colspan="3"><div class="empty"><div class="empty-icon">📦</div>No equipment registered</div></td></tr>`;return;}
+  tbody.innerHTML=DEMO.equipment.map(e=>`<tr><td class="mono">${e.id}</td><td>${esc(e.name)}</td><td><span class="pill ${e.isAvailable?'pill-avail':'pill-unavail'}">${e.isAvailable?'Available':'Borrowed'}</span></td></tr>`).join("");
+}
+
+function renderAdminBookings(){
+  const tbody=document.getElementById("adminBookingsTbody");
+  const list=DEMO.bookings.filter(b=>b.status===0||b.status===1);
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty"><div class="empty-icon">📭</div>No active bookings</div></td></tr>`;return;}
+  tbody.innerHTML=list.map(b=>{
+    const actions=b.status===0
+      ?`<button class="btn btn-success" onclick="approveBooking(${b.bookingId})">✓ Approve</button><button class="btn btn-danger" onclick="rejectBooking(${b.bookingId})">✗ Reject</button>`
+      :`<span class="mono" style="color:var(--muted);font-size:.7rem">Awaiting return</span>`;
+    return`<tr><td class="mono">#${b.bookingId}</td><td>${esc(equipName(b.equipmentId))} <span class="mono" style="color:var(--muted);font-size:.7rem">ID:${b.equipmentId}</span></td><td class="addr">${shortAddr(b.student)}</td><td class="mono" style="font-size:.72rem;color:var(--muted)">${fmtTime(b.timestamp)}</td><td><span class="pill ${STATUS_PILL[b.status]}">${STATUS_LABEL[b.status]}</span></td><td style="display:flex;gap:6px;flex-wrap:wrap">${actions}</td></tr>`;
+  }).join("");
+}
+
+function renderStudentEquipment(){
+  const tbody=document.getElementById("studentEquipTbody");
+  if(!DEMO.equipment.length){tbody.innerHTML=`<tr><td colspan="4"><div class="empty"><div class="empty-icon">📦</div>No equipment registered yet</div></td></tr>`;return;}
+  tbody.innerHTML=DEMO.equipment.map(e=>`<tr><td class="mono">${e.id}</td><td>${esc(e.name)}</td><td><span class="pill ${e.isAvailable?'pill-avail':'pill-unavail'}">${e.isAvailable?'● Available':'○ Unavailable'}</span></td><td>${e.isAvailable?`<button class="btn btn-outline" onclick="requestBooking(${e.id})">Request Booking</button>`:`<span style="color:var(--muted);font-size:.75rem;font-family:var(--mono)">Unavailable</span>`}</td></tr>`).join("");
+}
+
+function renderStudentBookings(){
+  const tbody=document.getElementById("studentBookingsTbody");
+  const addr=demoMode?DEMO.walletAddr:(walletAddr||"");
+  const list=demoMode?DEMO.bookings.filter(b=>b.student.startsWith("0xS")):DEMO.bookings.filter(b=>b.student.toLowerCase()===addr.toLowerCase());
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="5"><div class="empty"><div class="empty-icon">📭</div>You have no bookings</div></td></tr>`;return;}
+  tbody.innerHTML=list.map(b=>`<tr><td class="mono">#${b.bookingId}</td><td>${esc(equipName(b.equipmentId))}</td><td class="mono" style="font-size:.72rem;color:var(--muted)">${fmtTime(b.timestamp)}</td><td><span class="pill ${STATUS_PILL[b.status]}">${STATUS_LABEL[b.status]}</span></td><td>${b.status===1?`<button class="btn btn-outline" onclick="returnEquipment(${b.bookingId})">↩ Return</button>`:`<span style="color:var(--muted);font-size:.72rem;font-family:var(--mono)">—</span>`}</td></tr>`).join("");
+}
+
+/* ── ACTIONS ── */
+async function registerEquipment(){
+  const id=parseInt(document.getElementById("regId").value);
+  const name=document.getElementById("regName").value.trim();
+  if(!id||!name){toast("Please fill Equipment ID and Name","err");return;}
+  if(!demoMode){
+    try{
+      const tx=await contract.registerEquipment(id,name);
+      toast("Tx sent — waiting for confirmation…","info");
+      await tx.wait();
+      toast(`Equipment "${name}" registered ✓`,"ok");
+      document.getElementById("regId").value="";
+      document.getElementById("regName").value="";
+      loadAll();
+    }catch(e){toast(e.reason||e.message,"err");}
+    return;
+  }
+  if(DEMO.equipment.find(e=>e.id===id)){toast("Equipment ID already exists","err");return;}
+  DEMO.equipment.push({id,name,isAvailable:true});
+  document.getElementById("regId").value="";
+  document.getElementById("regName").value="";
+  toast(`Equipment "${name}" registered ✓`,"ok");
+  renderAll();
+}
+
+async function requestBooking(equipId){
+  if(!demoMode){
+    try{
+      const tx=await contract.requestBooking(equipId);
+      toast("Booking request sent…","info");
+      await tx.wait();
+      toast("Booking request submitted ✓","ok");
+      loadAll();
+    }catch(e){toast(e.reason||e.message,"err");}
+    return;
+  }
+  const e=DEMO.equipment.find(x=>x.id===equipId);
+  if(!e||!e.isAvailable){toast("Equipment not available","err");return;}
+  DEMO.bookings.push({bookingId:DEMO.nextBookingId++,student:"0xYou…self",equipmentId:equipId,status:0,timestamp:Date.now()/1000});
+  toast(`Booking request for "${e.name}" submitted ✓`,"ok");
+  renderAll();
+}
+
+async function approveBooking(bookingId){
+  if(!demoMode){
+    try{
+      const tx=await contract.approveBooking(bookingId);
+      toast("Approving…","info");
+      await tx.wait();
+      toast(`Booking #${bookingId} approved ✓`,"ok");
+      loadAll();
+    }catch(e){toast(e.reason||e.message,"err");}
+    return;
+  }
+  const b=DEMO.bookings.find(x=>x.bookingId===bookingId);
+  if(!b)return;
+  b.status=1;
+  const eq=DEMO.equipment.find(x=>x.id===b.equipmentId);
+  if(eq)eq.isAvailable=false;
+  toast(`Booking #${bookingId} approved ✓`,"ok");
+  renderAll();
+}
+
+async function rejectBooking(bookingId){
+  if(!demoMode){
+    try{
+      const tx=await contract.rejectBooking(bookingId);
+      toast("Rejecting…","info");
+      await tx.wait();
+      toast(`Booking #${bookingId} rejected`,"ok");
+      loadAll();
+    }catch(e){toast(e.reason||e.message,"err");}
+    return;
+  }
+  const b=DEMO.bookings.find(x=>x.bookingId===bookingId);
+  if(b)b.status=2;
+  toast(`Booking #${bookingId} rejected`,"ok");
+  renderAll();
+}
+
+async function returnEquipment(bookingId){
+  if(!demoMode){
+    try{
+      const tx=await contract.returnEquipment(bookingId);
+      toast("Processing return…","info");
+      await tx.wait();
+      toast("Equipment returned ✓","ok");
+      loadAll();
+    }catch(e){toast(e.reason||e.message,"err");}
+    return;
+  }
+  const b=DEMO.bookings.find(x=>x.bookingId===bookingId);
+  if(!b)return;
+  b.status=3;
+  const eq=DEMO.equipment.find(x=>x.id===b.equipmentId);
+  if(eq)eq.isAvailable=true;
+  toast("Equipment returned & now available ✓","ok");
+  renderAll();
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function toast(msg,type="info"){
+  const el=document.getElementById("toast");
+  el.textContent=msg;
+  el.className=`show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{el.classList.remove("show");},3800);
+}
+
+/* ── INIT ── */
+window.addEventListener("DOMContentLoaded",()=>{
+  renderAll();
+  if(window.ethereum?.selectedAddress)connectWallet();
+});
+</script>
+</body>
+</html>
